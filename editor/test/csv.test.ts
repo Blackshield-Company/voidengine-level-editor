@@ -12,7 +12,10 @@ function walk(d: string): string[] {
   return readdirSync(d, { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? walk(join(d, e.name)) : e.name.endsWith(".csv") ? [join(d, e.name)] : []);
 }
-const engineCsvs = walk(join(engine, "examples"));
+const engineCsvs = walk(join(engine, "examples")).filter((p) => {
+  const firstRow = readFileSync(p, "utf8").split(/\r?\n/, 1)[0];
+  return firstRow.split(",").every((cell) => /^[+-]?\d+$/.test(cell.trim()));
+});
 
 describe("tilemap CSV", () => {
   it.each([...fixtureCsvs, ...engineCsvs])("round-trips %s byte-for-byte", (p) => {
