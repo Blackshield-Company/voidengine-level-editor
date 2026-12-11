@@ -31,6 +31,14 @@ describe("tilemap CSV", () => {
     expect(Array.from(grid.tiles)).toEqual([1, 2, 3, 4, 0, 6, 7, 0, 0]);
   });
 
+  it("reads cells like the engine's strconv.parse_int", () => {
+    // odin/tests checks the same fixture against engine.tilemap_load_csv.
+    const got = parseCsv(readFileSync(join(root, "fixtures/parity/cells.csv"), "utf8")).grid;
+    const want = parseCsv(readFileSync(join(root, "fixtures/parity/cells.expected.csv"), "utf8")).grid;
+    expect([got.width, got.height]).toEqual([want.width, want.height]);
+    expect(Array.from(got.tiles)).toEqual(Array.from(want.tiles));
+  });
+
   it("keeps CRLF and missing trailing newline", () => {
     for (const t of ["1,0\r\n0,1\r\n", "1,0\n0,1"]) {
       const { grid, format } = parseCsv(t);
