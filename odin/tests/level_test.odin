@@ -70,3 +70,20 @@ rejects_bad_files :: proc(t: ^testing.T) {
 	_, e4 := vl.level_load(dir + "/missing.json")
 	testing.expect_value(t, e4, vl.Load_Error.Read_Failed)
 }
+
+// The editor's CSV parser (editor/src/lib/csv.ts) must read cells the same way
+// as the engine. editor/test/csv.test.ts checks the same fixture.
+@(test)
+engine_cell_parsing_matches_fixture :: proc(t: ^testing.T) {
+	got := engine.tilemap_load_csv("fixtures/parity/cells.csv", 8)
+	want := engine.tilemap_load_csv("fixtures/parity/cells.expected.csv", 8)
+	defer { engine.tilemap_destroy(got); engine.tilemap_destroy(want) }
+	testing.expect(t, got != nil && want != nil)
+	if got == nil || want == nil { return }
+	testing.expect_value(t, got.width, want.width)
+	testing.expect_value(t, got.height, want.height)
+	testing.expect_value(t, len(got.tiles), len(want.tiles))
+	for i in 0 ..< min(len(got.tiles), len(want.tiles)) {
+		testing.expectf(t, got.tiles[i] == want.tiles[i], "cell %d: got %d, want %d", i, got.tiles[i], want.tiles[i])
+	}
+}
