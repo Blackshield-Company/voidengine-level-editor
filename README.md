@@ -9,6 +9,9 @@ tilemap format plus a `level.json` sidecar. **Play** runs the level in a VoidEng
 ![editor](docs/screenshot.png)
 
 > Status: first MVP. 2D tilemaps only.
+>
+> Known-good engine: `main` at `b1ab3d3de2e767058cf9333f9d721a6372a2752d` (`b1ab3d3`), verified with Odin
+> `dev-2026-10-nightly:84bc3fc` and `dev-2026-12-nightly:709b1cf`.
 
 ## What's here
 
@@ -19,6 +22,16 @@ tilemap format plus a `level.json` sidecar. **Play** runs the level in a VoidEng
 | `odin/voidlevel/` | Odin package that loads `level.json` and its CSV layers into engine `Tilemap`s and spawns entities into a `Scene` |
 | `examples/level_demo/` | VoidEngine example that renders a level and hot-reloads it when the file changes |
 | `fixtures/basic/` | Shared fixture used by the TypeScript and Odin tests |
+
+## Relationship to VoidEngine Studio
+
+VoidEngine now also ships **VoidEngine Studio** in `studio/`, a Tauri + React scene editor backed by the engine's Odin
+command layer (`src/core/editor_cmd.odin` and `tools/edserver`). Studio also has a live link to a running game through
+`src/core/editor_link.odin`.
+
+This repository is a separate, standalone 2D tilemap and `level.json` editor, with its own Odin loader and hot-reloading
+`level_demo`. It does not currently use Studio's command layer or live link, and Studio does not replace the CSV +
+`level.json` workflow here. The Studio panel integration listed in the roadmap remains future work.
 
 ## Editor features
 
@@ -32,7 +45,7 @@ tilemap format plus a `level.json` sidecar. **Play** runs the level in a VoidEng
 
 ## Quick start
 
-Needs Node 20+, Odin (tested with `dev-2026-09`), SDL2, and a VoidEngine checkout. The default checkout path is `../voidengine`.
+Needs Node 20+, Odin, SDL2, and a VoidEngine checkout at the known-good revision above. The default checkout path is `../voidengine`.
 
 ```sh
 git clone https://github.com/Blackshield-Company/voidengine ../voidengine   # if you don't have it
@@ -86,9 +99,9 @@ make check-demo        # builds the example and loads the fixture headless
 cd editor && npm run typecheck
 ```
 
-The tests cover byte-exact CSV round-trips (the fixtures plus any `*.csv` under the engine's `examples/`), engine-compatible
-CSV parsing, the paint/erase/fill tools, undo/redo, schema validation, the editor and engine `CollisionLayer` lists staying in
-sync, and loading, spawning and error handling in the Odin loader.
+The tests cover byte-exact CSV round-trips (the fixtures plus headerless integer tilemap CSVs under the engine's
+`examples/`), engine-compatible CSV parsing, the paint/erase/fill tools, undo/redo, schema validation, the editor and
+engine `CollisionLayer` lists staying in sync, and loading, spawning and error handling in the Odin loader.
 
 ## Roadmap
 
